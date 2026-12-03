@@ -63,6 +63,10 @@ cp .env.example .env.local
 
 # 4. Start the dev server
 npm run dev
+
+# Run the checks
+npm run lint
+npm test
 ```
 
 Open [http://localhost:5173](http://localhost:5173) and allow location access when prompted.
@@ -97,12 +101,47 @@ The API key is stored exclusively in a Vercel environment variable — the clien
 
 ---
 
+## Technical choices
+
+**A serverless proxy instead of calling OpenWeatherMap from the browser.**
+Any key shipped in a front-end bundle is public. The function in `api/air-quality.js` keeps the key on the server and also gives one place to validate input, handle errors and set caching. Responses are cached at the edge for 10 minutes (`s-maxage=600, stale-while-revalidate=300`): air quality data does not change faster than that, and it keeps the free API quota safe.
+
+**Two API calls in parallel, one of them optional.**
+Air pollution and reverse geocoding are fetched with `Promise.all`. If geocoding fails, the dashboard still works and simply shows no city name; only a pollution API failure is treated as an error.
+
+**Validate input at the boundary.**
+`lat` and `lon` come from the query string, so they are untrusted. `api/_validateCoords.js` checks that they are numbers within valid ranges and returns a clear `400` otherwise, instead of forwarding bad values to OpenWeatherMap. The `_` prefix tells Vercel not to expose the file as an endpoint.
+
+**Normalize the API response once.**
+`transformAirData()` turns the raw OpenWeatherMap payload into a small, flat object (`aqi`, `pm2_5`, `no2`, `co`, `location`). Components never see the API's shape, so a change on the provider side is fixed in one function. Being a pure function, it is also the easiest part to unit test.
+
+**Logic in a hook, content in config.**
+`useAirQuality()` owns geolocation, fetching and the `loading` / `error` / `data` states, so `App.jsx` only renders. AQI levels, colors, thresholds and advice texts live in `aqiConfig.js` and `metricsConfig.js`: changing a threshold or a sentence does not touch any component.
+
+**A local API without extra tooling.**
+A small Vite middleware in `vite.config.js` mirrors the serverless function, so `npm run dev` works without installing the Vercel CLI. It reuses the same validation module.
+
+**Quality checks on every push.**
+ESLint (separate rules for browser and Node code), Vitest unit tests and a production build run in GitHub Actions on each push and pull request.
+
+### Known limitations and next steps
+
+- The proxy logic (fetch + merge) is still duplicated between `api/air-quality.js` and the Vite middleware. Next step: extract it into a shared module.
+- Tests cover the pure functions only; the serverless handler and the hook are not tested yet.
+- An error is final: there is no "retry" button yet.
+- The project is in JavaScript. A migration to TypeScript, and then to a Next.js route handler, is planned.
+
+---
+
 ## Project structure
 
 ```
 eco-watch/
+├── .github/workflows/
+│   └── ci.yml                # Lint + tests + build on every push
 ├── api/
-│   └── air-quality.js        # Serverless function (proxy + geocoding)
+│   ├── air-quality.js        # Serverless function (proxy + geocoding)
+│   └── _validateCoords.js    # lat/lon validation (shared, not an endpoint)
 ├── src/
 │   ├── components/
 │   │   ├── AqiCard.jsx        # AQI ring gauge
@@ -113,6 +152,7 @@ eco-watch/
 │   └── lib/
 │       ├── aqiConfig.js       # AQI levels, colors, advice copy
 │       ├── metricsConfig.js   # Pollutant thresholds
-│       └── transformAirData.js # API response normalizer
+│       ├── transformAirData.js # API response normalizer
+│       └── *.test.js          # Vitest unit tests (also in api/)
 └── vite.config.js             # Dev middleware mirrors the serverless function
 ```
