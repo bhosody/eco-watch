@@ -1,6 +1,9 @@
 <a href="https://eco-watch-iota.vercel.app">
   <img src="https://img.shields.io/badge/Live-eco--watch-brightgreen?style=for-the-badge&logo=vercel&logoColor=white" alt="Live demo" />
 </a>
+<a href="https://github.com/bhosody/eco-watch/actions/workflows/ci.yml">
+  <img src="https://img.shields.io/github/actions/workflow/status/bhosody/eco-watch/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI status" />
+</a>
 
 # 🌿 Eco-Watch
 
