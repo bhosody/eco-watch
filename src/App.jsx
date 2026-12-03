@@ -15,7 +15,7 @@ export default function App() {
           Eco<span className="text-aqi-good">Watch</span>
         </h1>
         <span className="text-gray-700 select-none">·</span>
-        <p className="text-gray-500 text-xs">Qualité de l'air en temps réel</p>
+        <p className="text-gray-500 text-xs">Qualité de l’air en temps réel</p>
       </header>
 
       {/* Content */}
@@ -101,7 +101,7 @@ function LoadingState() {
       </div>
       <div className="text-center">
         <p className="text-sm text-gray-300 font-medium">Localisation en cours…</p>
-        <p className="text-xs text-gray-600 mt-1">Autorisez l'accès à votre position</p>
+        <p className="text-xs text-gray-600 mt-1">Autorisez l’accès à votre position</p>
       </div>
     </div>
   )

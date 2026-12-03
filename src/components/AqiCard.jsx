@@ -31,7 +31,7 @@ export default function AqiCard({ aqi }) {
 
       {/* Sous-titre */}
       <p className="text-gray-500 text-xs tracking-widest uppercase">
-        Indice de qualité de l'air
+        Indice de qualité de l’air
       </p>
     </div>
   )
