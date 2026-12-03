@@ -1,13 +1,16 @@
 import { METRICS_CONFIG, getMetricLevel } from '../lib/metricsConfig'
 import { getAqiConfig } from '../lib/aqiConfig'
 
+const UNAVAILABLE_COLOR = '#6b7280' // gray-500
+
 export default function MetricCard({ metricKey, value }) {
-  const metric = METRICS_CONFIG[metricKey]
-  const level  = getMetricLevel(metricKey, value)
-  const color  = getAqiConfig(level).hex
+  const metric    = METRICS_CONFIG[metricKey]
+  const level     = getMetricLevel(metricKey, value)
+  const available = level !== null
+  const color     = available ? getAqiConfig(level).hex : UNAVAILABLE_COLOR
 
   const maxThreshold = metric.thresholds[metric.thresholds.length - 1] * 1.3
-  const pct = Math.min((value / maxThreshold) * 100, 100)
+  const pct = available ? Math.min((value / maxThreshold) * 100, 100) : 0
 
   return (
     <div className="bg-gray-900 rounded-2xl p-4 flex flex-col gap-4 border border-gray-800">
@@ -23,16 +26,18 @@ export default function MetricCard({ metricKey, value }) {
           className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full text-gray-950 mt-0.5"
           style={{ backgroundColor: color }}
         >
-          Niv. {level}
+          {available ? `Niv. ${level}` : 'N/D'}
         </span>
       </div>
 
       {/* Valeur */}
       <div className="flex items-baseline gap-1">
         <span className="text-3xl font-black tabular-nums" style={{ color }}>
-          {value}
+          {available ? value : '—'}
         </span>
-        <span className="text-xs text-gray-500">{metric.unit}</span>
+        <span className="text-xs text-gray-500">
+          {available ? metric.unit : 'donnée indisponible'}
+        </span>
       </div>
 
       {/* Barre de progression */}

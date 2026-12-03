@@ -34,6 +34,20 @@ describe('transformAirData', () => {
     expect(() => transformAirData(null)).toThrow()
   })
 
+  it('lève une erreur si l’indice AQI est absent ou hors de 1 à 5', () => {
+    const withAqi = (aqi) => ({ list: [{ main: { aqi }, components: {} }] })
+
+    expect(() => transformAirData(withAqi(undefined))).toThrow('indice AQI')
+    expect(() => transformAirData(withAqi(0))).toThrow('indice AQI')
+    expect(() => transformAirData(withAqi(6))).toThrow('indice AQI')
+  })
+
+  it('met null pour un polluant absent de la réponse', () => {
+    const raw = { list: [{ main: { aqi: 1 }, components: { pm2_5: 4 } }] }
+
+    expect(transformAirData(raw)).toMatchObject({ pm2_5: 4, no2: null, co: null })
+  })
+
   it('formate la localisation sans virgule en trop quand un champ manque', () => {
     const withoutState = transformAirData(makeRaw({ location: { name: 'Paris', country: 'FR' } }))
     const full = transformAirData(

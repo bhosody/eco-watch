@@ -17,7 +17,13 @@ export function transformAirData(raw) {
   const entry = raw?.list?.[0]
   if (!entry) throw new Error('Réponse API invalide : aucune donnée reçue.')
 
-  const { main, components } = entry
+  const { main, components = {} } = entry
+
+  // L'AQI est la donnée centrale : sans lui, mieux vaut une erreur
+  // qu'un affichage "Excellente" par défaut.
+  if (![1, 2, 3, 4, 5].includes(main?.aqi)) {
+    throw new Error('Réponse API invalide : indice AQI manquant ou inconnu.')
+  }
 
   const loc = raw.location
   const location = loc

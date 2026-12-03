@@ -32,14 +32,18 @@ export const METRICS_CONFIG = {
 }
 
 /**
- * Retourne le niveau AQI (1→5) d'une métrique selon sa valeur.
+ * Retourne le niveau AQI (1→5) d'une métrique selon sa valeur,
+ * ou null si la valeur est absente ou le polluant inconnu.
  * @param {'pm2_5'|'no2'|'co'} metricKey
- * @param {number} value
- * @returns {1|2|3|4|5}
+ * @param {number | null} value
+ * @returns {1|2|3|4|5|null}
  */
 export function getMetricLevel(metricKey, value) {
   const config = METRICS_CONFIG[metricKey]
-  if (!config) return 1
+  // Donnée absente ou polluant inconnu : on ne devine pas un niveau.
+  // (Sans ce garde-fou, `null <= 10` vaut true et une donnée manquante
+  // s'afficherait comme "niveau 1 — excellent".)
+  if (!config || typeof value !== 'number' || !Number.isFinite(value)) return null
 
   for (let i = 0; i < config.thresholds.length; i++) {
     if (value <= config.thresholds[i]) return i + 1
