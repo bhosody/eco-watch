@@ -5,7 +5,7 @@ import MetricCard from './components/MetricCard'
 import AdviceBox  from './components/AdviceBox'
 
 export default function App() {
-  const { data, loading, error } = useAirQuality()
+  const { data, loading, error, retry } = useAirQuality()
 
   return (
     <div className="min-h-screen lg:h-dvh flex flex-col bg-gray-950">
@@ -21,7 +21,7 @@ export default function App() {
       {/* Content */}
       <main className="flex-1 lg:min-h-0 p-4 lg:p-6">
         {loading && <LoadingState />}
-        {error   && <ErrorState message={error} />}
+        {error   && <ErrorState message={error} onRetry={retry} />}
         {data    && <Dashboard data={data} />}
       </main>
 
@@ -107,13 +107,20 @@ function LoadingState() {
   )
 }
 
-function ErrorState({ message }) {
+function ErrorState({ message, onRetry }) {
   return (
     <div className="h-full flex items-center justify-center">
       <div className="max-w-sm bg-gray-900 rounded-2xl p-6 border border-red-900/60 text-center">
         <p className="text-3xl mb-3" role="img" aria-label="Erreur">⚠️</p>
         <p className="font-semibold text-red-400 mb-2">Une erreur est survenue</p>
         <p className="text-gray-400 text-sm leading-relaxed">{message}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-5 px-4 py-2 rounded-full bg-gray-800 text-gray-100 text-sm font-semibold border border-gray-700 hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-aqi-good transition-colors"
+        >
+          Réessayer
+        </button>
       </div>
     </div>
   )
