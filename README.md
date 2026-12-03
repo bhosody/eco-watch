@@ -11,7 +11,7 @@
 
 ---
 
-<img width="1919" height="880" alt="image" src="https://github.com/user-attachments/assets/aba6d2c9-79e0-4613-9db1-5a068a9a2456" />
+<img src="docs/screenshot.png" alt="Eco-Watch dashboard showing the AQI gauge, pollutant cards and health advice" />
 
 
 ---
@@ -41,7 +41,6 @@
 | UI framework | React 18 |
 | Build tool | Vite 6 |
 | Styling | Tailwind CSS 3 |
-| Charts | Recharts 2 |
 | Data source | OpenWeatherMap Air Pollution & Geocoding APIs |
 | Deployment | Vercel Serverless Functions |
 
@@ -128,7 +127,6 @@ ESLint (separate rules for browser and Node code), Vitest unit tests and a produ
 
 - The proxy logic (fetch + merge) is still duplicated between `api/air-quality.js` and the Vite middleware. Next step: extract it into a shared module.
 - Tests cover the pure functions only; the serverless handler and the hook are not tested yet.
-- An error is final: there is no "retry" button yet.
 - The project is in JavaScript. A migration to TypeScript, and then to a Next.js route handler, is planned.
 
 ---
