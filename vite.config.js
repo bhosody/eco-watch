@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { validateCoords } from './api/_validateCoords.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -12,13 +13,15 @@ export default defineConfig(({ mode }) => {
         configureServer(server) {
           server.middlewares.use('/api/air-quality', async (req, res) => {
             const urlObj = new URL(req.url, `http://localhost`)
-            const lat = urlObj.searchParams.get('lat')
-            const lon = urlObj.searchParams.get('lon')
-
-            if (!lat || !lon) {
+            const coords = validateCoords(
+              urlObj.searchParams.get('lat') ?? undefined,
+              urlObj.searchParams.get('lon') ?? undefined
+            )
+            if (!coords.ok) {
               res.writeHead(400, { 'Content-Type': 'application/json' })
-              return res.end(JSON.stringify({ error: 'Paramètres lat et lon requis.' }))
+              return res.end(JSON.stringify({ error: coords.error }))
             }
+            const { lat, lon } = coords
 
             const apiKey = env.OPENWEATHER_API_KEY
             if (!apiKey) {

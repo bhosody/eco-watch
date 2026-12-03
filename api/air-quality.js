@@ -4,16 +4,18 @@
  * Entrée  : GET /api/air-quality?lat=<float>&lon=<float>
  * Sortie  : JSON { ...air_pollution, location: { name, state, country } | null }
  */
+import { validateCoords } from './_validateCoords.js'
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' })
   }
 
-  const { lat, lon } = req.query
-
-  if (!lat || !lon) {
-    return res.status(400).json({ error: 'Paramètres lat et lon requis.' })
+  const coords = validateCoords(req.query.lat, req.query.lon)
+  if (!coords.ok) {
+    return res.status(400).json({ error: coords.error })
   }
+  const { lat, lon } = coords
 
   const apiKey = process.env.OPENWEATHER_API_KEY
   if (!apiKey) {
